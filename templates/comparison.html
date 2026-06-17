@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Algorithm Comparison - Spam Detection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Algorithm Comparison</h2>
+    <p>Performance analysis of three spam detection machine learning algorithms</p>
+</div>
+
+{% if comparison_data %}
+<div class="card">
+    <h3>📊 Performance Metrics Comparison</h3>
+    <div class="table-responsive">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Multinomial Naive Bayes</th>
+                    <th>Logistic Regression</th>
+                    <th>Linear SVM</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="metric-label">Accuracy</td>
+                    <td>{{ comparison_data['Multinomial Naive Bayes']['accuracy'] }}</td>
+                    <td class="highlight">{{ comparison_data['Logistic Regression']['accuracy'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['accuracy'] }}</td>
+                </tr>
+                <tr>
+                    <td class="metric-label">Precision</td>
+                    <td>{{ comparison_data['Multinomial Naive Bayes']['precision'] }}</td>
+                    <td class="highlight">{{ comparison_data['Logistic Regression']['precision'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['precision'] }}</td>
+                </tr>
+                <tr>
+                    <td class="metric-label">Recall</td>
+                    <td>{{ comparison_data['Multinomial Naive Bayes']['recall'] }}</td>
+                    <td class="highlight">{{ comparison_data['Logistic Regression']['recall'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['recall'] }}</td>
+                </tr>
+                <tr>
+                    <td class="metric-label">F1-Score</td>
+                    <td>{{ comparison_data['Multinomial Naive Bayes']['f1_score'] }}</td>
+                    <td class="highlight">{{ comparison_data['Logistic Regression']['f1_score'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['f1_score'] }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <h3>⏱️ Execution Time Comparison</h3>
+    <div class="table-responsive">
+        <table class="comparison-table">
+            <thead>
+                <tr>
+                    <th>Metric</th>
+                    <th>Multinomial Naive Bayes</th>
+                    <th>Logistic Regression</th>
+                    <th>Linear SVM</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="metric-label">Training Time (seconds)</td>
+                    <td class="highlight">{{ comparison_data['Multinomial Naive Bayes']['training_time'] }}</td>
+                    <td>{{ comparison_data['Logistic Regression']['training_time'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['training_time'] }}</td>
+                </tr>
+                <tr>
+                    <td class="metric-label">Prediction Time (seconds)</td>
+                    <td class="highlight">{{ comparison_data['Multinomial Naive Bayes']['prediction_time'] }}</td>
+                    <td>{{ comparison_data['Logistic Regression']['prediction_time'] }}</td>
+                    <td>{{ comparison_data['Linear SVM']['prediction_time'] }}</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="grid grid-3">
+    <div class="card algorithm-card">
+        <h3>🎯 Multinomial Naive Bayes</h3>
+        <div class="algorithm-detail">
+            <p class="small-label">Time Complexity:</p>
+            <p class="detail-value">O(n*d)</p>
+        </div>
+        <div class="algorithm-detail">
+            <p class="small-label">Space Complexity:</p>
+            <p class="detail-value">Low</p>
+        </div>
+        <div class="algorithm-section">
+            <h5>✅ Advantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Multinomial Naive Bayes']['advantages'] }}</li>
+            </ul>
+        </div>
+        <div class="algorithm-section">
+            <h5>⚠️ Disadvantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Multinomial Naive Bayes']['disadvantages'] }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card algorithm-card recommended">
+        <div class="recommended-badge">⭐ RECOMMENDED</div>
+        <h3>📈 Logistic Regression</h3>
+        <div class="algorithm-detail">
+            <p class="small-label">Time Complexity:</p>
+            <p class="detail-value">O(i*n*d)</p>
+        </div>
+        <div class="algorithm-detail">
+            <p class="small-label">Space Complexity:</p>
+            <p class="detail-value">Moderate</p>
+        </div>
+        <div class="algorithm-section">
+            <h5>✅ Advantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Logistic Regression']['advantages'] }}</li>
+            </ul>
+        </div>
+        <div class="algorithm-section">
+            <h5>⚠️ Disadvantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Logistic Regression']['disadvantages'] }}</li>
+            </ul>
+        </div>
+    </div>
+
+    <div class="card algorithm-card">
+        <h3>🔧 Linear SVM</h3>
+        <div class="algorithm-detail">
+            <p class="small-label">Time Complexity:</p>
+            <p class="detail-value">O(i*n*d)</p>
+        </div>
+        <div class="algorithm-detail">
+            <p class="small-label">Space Complexity:</p>
+            <p class="detail-value">Moderate to High</p>
+        </div>
+        <div class="algorithm-section">
+            <h5>✅ Advantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Linear SVM']['advantages'] }}</li>
+            </ul>
+        </div>
+        <div class="algorithm-section">
+            <h5>⚠️ Disadvantages:</h5>
+            <ul>
+                <li>{{ comparison_data['Linear SVM']['disadvantages'] }}</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="card info-box">
+    <h3>🎓 Complexity Analysis Reference</h3>
+    <p><strong>n</strong> = number of training samples</p>
+    <p><strong>d</strong> = number of features (TF-IDF dimensions)</p>
+    <p><strong>i</strong> = number of iterations during training</p>
+    <p><strong>k</strong> = number of classes (2 in spam detection)</p>
+</div>
+
+{% else %}
+<div class="card">
+    <p class="empty-state">Comparison data not available. Please run: <code>python compare_models.py</code></p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Rules Management - Spam Detection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Spam Rules Management</h2>
+    <p>Manage custom spam detection keywords and patterns</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3>➕ Add New Keyword</h3>
+        <form id="addRuleForm">
+            <div class="form-group">
+                <label for="keywordInput">Spam Keyword:</label>
+                <input type="text" id="keywordInput" placeholder="e.g., 'free', 'urgent'" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Keyword</button>
+        </form>
+        <div id="addMessage"></div>
+    </div>
+
+    <div class="card">
+        <h3>📋 Current Keywords</h3>
+        <div id="keywordsList" class="keywords-list">
+            {% if keywords %}
+                {% for keyword in keywords %}
+                <div class="keyword-item">
+                    <span>{{ keyword }}</span>
+                    <button class="btn-delete" onclick="deleteKeyword('{{ keyword }}')">×</button>
+                </div>
+                {% endfor %}
+            {% else %}
+                <p class="empty-state">No custom keywords added yet</p>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="card info-box">
+    <h3>ℹ️ How It Works</h3>
+    <ul>
+        <li><strong>Pattern Matching:</strong> Each keyword is checked against incoming messages</li>
+        <li><strong>Case Insensitive:</strong> Keywords match regardless of upper/lowercase</li>
+        <li><strong>Real-time:</strong> Changes apply immediately to new detections</li>
+        <li><strong>Scoring:</strong> Each matched keyword contributes to the spam score</li>
+        <li><strong>ML Combination:</strong> Rule scores combine with machine learning predictions</li>
+    </ul>
+</div>
+
+<script>
+document.getElementById('addRuleForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const keyword = document.getElementById('keywordInput').value.trim();
+    
+    if (!keyword) {
+        showMessage('Please enter a keyword', 'error');
+        return;
+    }
+    
+    const formData = new FormData();
+    formData.append('keyword', keyword);
+    
+    try {
+        const response = await fetch('/add-rule', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showMessage('Keyword added successfully!', 'success');
+            document.getElementById('keywordInput').value = '';
+            location.reload();
+        } else {
+            showMessage('Error: ' + (data.error || 'Failed to add keyword'), 'error');
+        }
+    } catch (error) {
+        showMessage('An error occurred', 'error');
+    }
+});
+
+async function deleteKeyword(keyword) {
+    if (!confirm(`Delete keyword: "${keyword}"?`)) return;
+    
+    const formData = new FormData();
+    formData.append('keyword', keyword);
+    
+    try {
+        const response = await fetch('/delete-rule', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            location.reload();
+        } else {
+            alert('Error: ' + (data.error || 'Failed to delete keyword'));
+        }
+    } catch (error) {
+        alert('An error occurred');
+    }
+}
+
+function showMessage(message, type) {
+    const messageDiv = document.getElementById('addMessage');
+    messageDiv.className = `form-message ${type}`;
+    messageDiv.textContent = message;
+    setTimeout(() => {
+        messageDiv.textContent = '';
+        messageDiv.className = '';
+    }, 3000);
+}
+</script>
+{% endblock %}

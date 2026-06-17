@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Spam Detection{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Detection Dashboard</h2>
+    <p>Overview of spam detection activity and statistics</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-card-icon">📧</div>
+        <h3>Total Scanned</h3>
+        <p class="stat-number">{{ stats.total }}</p>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon">⚠️</div>
+        <h3>Spam Detected</h3>
+        <p class="stat-number spam-number">{{ stats.spam }}</p>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon">✅</div>
+        <h3>Legitimate</h3>
+        <p class="stat-number ham-number">{{ stats.ham }}</p>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-card-icon">📊</div>
+        <h3>Spam Rate</h3>
+        <p class="stat-number">
+            {% if stats.total > 0 %}
+                {{ ((stats.spam / stats.total) * 100) | round(1) }}%
+            {% else %}
+                N/A
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="card">
+    <h3>📈 Distribution Chart</h3>
+    <canvas id="chartCanvas" width="400" height="200"></canvas>
+</div>
+
+<div class="card">
+    <h3>📝 Recent Scanned Messages</h3>
+    {% if recent_messages %}
+    <div class="table-responsive">
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Message</th>
+                    <th>Result</th>
+                    <th>Confidence</th>
+                    <th>Algorithm</th>
+                    <th>Timestamp</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for message, prediction, confidence, algorithm, timestamp in recent_messages %}
+                <tr>
+                    <td class="message-cell">{{ message[:50] }}{% if message|length > 50 %}...{% endif %}</td>
+                    <td>
+                        <span class="badge {% if prediction == 'spam' %}badge-danger{% else %}badge-success{% endif %}">
+                            {% if prediction == 'spam' %}⚠️ Spam{% else %}✅ Ham{% endif %}
+                        </span>
+                    </td>
+                    <td>{{ (confidence * 100) | round(2) }}%</td>
+                    <td><small>{{ algorithm }}</small></td>
+                    <td><small>{{ timestamp }}</small></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="empty-state">No messages scanned yet. <a href="/">Start detecting spam →</a></p>
+    {% endif %}
+</div>
+
+<script>
+// Simple chart using canvas
+const canvas = document.getElementById('chartCanvas');
+const ctx = canvas.getContext('2d');
+
+const spam = {{ stats.spam }};
+const ham = {{ stats.ham }};
+const total = spam + ham;
+
+if (total === 0) {
+    ctx.fillStyle = '#ccc';
+    ctx.font = '16px Arial';
+    ctx.fillText('No data to display', 150, 100);
+} else {
+    // Draw pie chart
+    const radius = 80;
+    const centerX = canvas.width / 2;
+    const centerY = canvas.height / 2;
+    
+    const spamAngle = (spam / total) * 2 * Math.PI;
+    
+    // Spam slice (red)
+    ctx.fillStyle = '#ef4444';
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, 0, spamAngle);
+    ctx.lineTo(centerX, centerY);
+    ctx.fill();
+    
+    // Ham slice (green)
+    ctx.fillStyle = '#22c55e';
+    ctx.beginPath();
+    ctx.moveTo(centerX, centerY);
+    ctx.arc(centerX, centerY, radius, spamAngle, 2 * Math.PI);
+    ctx.lineTo(centerX, centerY);
+    ctx.fill();
+    
+    // Draw legend
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(20, 20, 15, 15);
+    ctx.fillStyle = '#333';
+    ctx.font = '14px Arial';
+    ctx.fillText(`Spam: ${spam}`, 40, 32);
+    
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(200, 20, 15, 15);
+    ctx.fillStyle = '#333';
+    ctx.fillText(`Ham: ${ham}`, 220, 32);
+}
+</script>
+{% endblock %}

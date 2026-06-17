@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Spam Detection - Home{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Spam Message Detection</h2>
+    <p>Enter a message to check if it's spam or legitimate communication</p>
+</div>
+
+<div class="grid grid-2">
+    <div class="card">
+        <h3>🔍 Check Message</h3>
+        <form id="detectionForm" method="post" action="/predict">
+            <div class="form-group">
+                <label for="message">Message:</label>
+                <textarea id="message" name="message" rows="6" placeholder="Paste or type the message here..." required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary">Detect Spam</button>
+        </form>
+    </div>
+
+    <div class="card">
+        <h3>📊 Quick Stats</h3>
+        <div class="stat-box">
+            <div class="stat-item">
+                <span class="stat-label">Total Scanned</span>
+                <span class="stat-value">{{ stats.total }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Spam Detected</span>
+                <span class="stat-value spam-color">{{ stats.spam }}</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">Legitimate</span>
+                <span class="stat-value ham-color">{{ stats.ham }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="resultContainer" class="result-container" style="display: none;">
+    <div class="card result-card">
+        <h3>Detection Result</h3>
+        
+        <div id="resultPrediction" class="prediction-box">
+            <!-- Result will be populated here -->
+        </div>
+
+        <div class="result-details">
+            <div class="detail-item">
+                <span class="detail-label">Machine Learning Model:</span>
+                <span id="resultAlgorithm" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">ML Confidence Score:</span>
+                <span id="resultConfidence" class="detail-value"></span>
+            </div>
+            <div class="detail-item">
+                <span class="detail-label">Rule-Based Score:</span>
+                <span id="resultRuleScore" class="detail-value"></span>
+            </div>
+        </div>
+
+        <div class="reasons-box">
+            <h4>Detection Reasons:</h4>
+            <ul id="resultReasons"></ul>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('detectionForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const message = document.getElementById('message').value;
+    
+    const formData = new FormData();
+    formData.append('message', message);
+    
+    try {
+        const response = await fetch('/predict', {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            displayResult(data);
+        } else {
+            alert('Error: ' + (data.error || 'Failed to predict'));
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        alert('An error occurred');
+    }
+});
+
+function displayResult(data) {
+    const resultContainer = document.getElementById('resultContainer');
+    const predictionBox = document.getElementById('resultPrediction');
+    
+    const isSpam = data.prediction === 'spam';
+    const bgColor = isSpam ? 'spam-bg' : 'ham-bg';
+    const textColor = isSpam ? 'spam-text' : 'ham-text';
+    const emoji = isSpam ? '⚠️' : '✅';
+    const prediction = isSpam ? 'SPAM' : 'LEGITIMATE';
+    
+    predictionBox.className = `prediction-result ${bgColor}`;
+    predictionBox.innerHTML = `
+        <div class="prediction-content">
+            <span class="prediction-emoji">${emoji}</span>
+            <span class="prediction-text ${textColor}">${prediction}</span>
+        </div>
+    `;
+    
+    document.getElementById('resultAlgorithm').textContent = data.algorithm;
+    document.getElementById('resultConfidence').textContent = (data.confidence * 100).toFixed(2) + '%';
+    document.getElementById('resultRuleScore').textContent = (data.rule_score * 100).toFixed(2) + '%';
+    
+    const reasonsList = document.getElementById('resultReasons');
+    reasonsList.innerHTML = '';
+    data.reasons.forEach(reason => {
+        const li = document.createElement('li');
+        li.textContent = reason;
+        reasonsList.appendChild(li);
+    });
+    
+    resultContainer.style.display = 'block';
+    resultContainer.scrollIntoView({ behavior: 'smooth' });
+}
+</script>
+{% endblock %}
